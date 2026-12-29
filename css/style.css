@@ -855,7 +855,7 @@ section {
 footer {
     background-color: var(--secondary-color);
     color: white;
-    padding: 6rem 0 0;
+    padding: 2.5rem 0 0;
     position: relative;
     overflow: hidden;
 }
@@ -874,17 +874,17 @@ footer::before {
 
 .footer-content {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4rem;
-    margin-bottom: 4rem;
+    margin-bottom: 1.5rem;
 }
 
 .footer-section h3 {
     color: white;
-    margin-bottom: 1.8rem;
-    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
     position: relative;
-    padding-bottom: 1rem;
+    padding-bottom: 0.5rem;
 }
 
 .footer-section h3::after {
@@ -898,9 +898,11 @@ footer::before {
 }
 
 .footer-section p {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.4rem;
     color: rgba(255, 255, 255, 0.7);
-    line-height: 1.8;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
 }
 
 .footer-section ul {
@@ -965,7 +967,7 @@ footer::before {
 
 .footer-bottom {
     text-align: center;
-    padding: 2rem 0;
+    padding: 1rem 0;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.9rem;
     opacity: 0.8;
@@ -979,6 +981,7 @@ footer::before {
 
 .footer-bottom p{
     color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 0;
 }
 
 .legal-links {
@@ -1035,7 +1038,17 @@ footer::before {
     }
     
     .contact-container {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+        gap: 2rem;
+    }
+    
+    .contact-info {
+        height: auto;
+    }
+    
+    .contact-image {
+        flex: none;
+        height: 360px;
     }
     
     .contact-info, .contact-form {
@@ -1079,13 +1092,66 @@ footer::before {
         margin-right: auto;
     }
     
-    .services-grid, .projects-grid {
-        grid-template-columns: 1fr;
+    .services-grid, .projects-grid, .gallery-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
     
     .project-card {
-        max-width: 400px;
+        width: 100%;
+        max-width: 500px;
         margin: 0 auto;
+    }
+    
+    .project-slider {
+        border-radius: 0;
+    }
+    
+    .project-info {
+        padding: 1.25rem;
+    }
+    
+    .project-info p {
+        margin-bottom: 0;
+    }
+    
+    .gallery-content {
+        padding: 1rem;
+    }
+    
+    /* Tighter vertical spacing */
+    .services, .projects, .about, .contact {
+        padding: 3.5rem 0;
+    }
+    
+    .services h2, .about h2, .contact h2, .projects h2 {
+        font-size: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .services-grid, .projects-grid, .contact-container {
+        margin-top: 0;
+    }
+    
+    .text-center {
+        margin-top: 2rem;
+    }
+    
+    .logo-img {
+        height: 60px;
+    }
+    
+    body.no-scroll {
+        overflow: hidden;
+    }
+    
+    .footer-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .footer-section:nth-child(2) {
+        display: none;
     }
     
     .features {
@@ -1102,7 +1168,10 @@ footer::before {
     .nav-links.active {
         display: flex;
         position: fixed;
-        right: -100%;
+        left: auto;
+        right: 0;
+        transform: none;
+        margin: 0;
         top: 0;
         height: 100vh;
         width: 80%;
@@ -1138,6 +1207,7 @@ footer::before {
     
     .burger {
         display: block;
+        position: relative;
         z-index: 1000;
     }
     
@@ -1409,5 +1479,11 @@ footer::before {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .project-slider img {
+        height: 260px;
     }
 }

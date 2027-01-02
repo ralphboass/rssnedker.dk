@@ -212,54 +212,89 @@ document.querySelectorAll('.project-slider').forEach(slider => {
   });
 });
 
+// Animate an element from one height to its new natural height
+function animateHeight(element, from, to = element.offsetHeight) {
+  element.style.overflow = 'hidden';
+  const animation = element.animate(
+    [{ height: `${from}px` }, { height: `${to}px` }],
+    { duration: 350, easing: 'ease-in-out' }
+  );
+  animation.onfinish = () => { element.style.overflow = ''; };
+  return animation;
+}
+
 // Read More Toggle Function
 function toggleReadMore() {
-  const hiddenContent = document.getElementById('hiddenContent');
-  const button = document.querySelector('.read-more-btn');
-  
-  if (hiddenContent.classList.contains('show')) {
-    hiddenContent.classList.remove('show');
-    button.textContent = 'Læs mere...';
-  } else {
-    hiddenContent.classList.add('show');
-    button.textContent = 'Læs mindre';
-  }
+  const text = document.querySelector('.about-text');
+  const button = text.querySelector('.read-more-btn');
+  const from = text.offsetHeight;
+  const expanded = document.getElementById('hiddenContent').classList.toggle('show');
+  button.textContent = expanded ? 'Læs mindre' : 'Læs mere...';
+  animateHeight(text, from).finished.then(() => {
+    // After collapsing, keep the button on screen
+    if (!expanded && button.getBoundingClientRect().top < 0) {
+      button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
 }
 
 // Service Card Click Handler
 document.addEventListener('DOMContentLoaded', function() {
   const serviceCards = document.querySelectorAll('.service-card.clickable');
-  
+  const grid = document.querySelector('.services-grid');
+  const mobile = window.matchMedia('(max-width: 768px)');
+
+  const closeGallery = gallery => {
+    gallery.classList.remove('active');
+    document.querySelector(`[data-service="${gallery.id.replace('gallery-', '')}"]`).classList.remove('selected');
+  };
+
+  const collapseGallery = gallery => {
+    const animation = animateHeight(gallery, gallery.offsetHeight, 0);
+    animation.onfinish = () => {
+      gallery.style.overflow = '';
+      closeGallery(gallery);
+      const card = document.querySelector('.service-card.selected') || grid;
+      if (card.getBoundingClientRect().top < 0) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+  };
+
   serviceCards.forEach(card => {
     card.addEventListener('click', function() {
-      const serviceName = this.getAttribute('data-service');
-      const gallery = document.getElementById(`gallery-${serviceName}`);
-      
-      // Close all other galleries
-      document.querySelectorAll('.service-gallery').forEach(g => {
-        if (g !== gallery) {
-          g.classList.remove('active');
-        }
-      });
-      
-      // Toggle current gallery
-      gallery.classList.toggle('active');
-      
-      // Scroll to gallery
+      const gallery = document.getElementById(`gallery-${this.dataset.service}`);
       if (gallery.classList.contains('active')) {
-        setTimeout(() => {
-          gallery.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 100);
+        collapseGallery(gallery);
+        return;
       }
+
+      const open = document.querySelector('.service-gallery.active');
+      let from = 0;
+      if (open) {
+        const top = card.getBoundingClientRect().top;
+        if (!mobile.matches) from = open.offsetHeight;
+        closeGallery(open);
+        // Keep the tapped card in place when a gallery above it closes
+        window.scrollBy({ top: card.getBoundingClientRect().top - top, behavior: 'instant' });
+      }
+
+      // On mobile the photos open right below the tapped card
+      if (mobile.matches) card.after(gallery);
+      else grid.append(gallery);
+      card.classList.add('selected');
+      gallery.classList.add('active');
+      animateHeight(gallery, from).finished.then(() => {
+        (mobile.matches ? card : gallery).scrollIntoView({ behavior: 'smooth', block: mobile.matches ? 'start' : 'nearest' });
+      });
     });
   });
-  
+
   // Close gallery buttons
   document.querySelectorAll('.close-gallery').forEach(btn => {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
-      const gallery = this.closest('.service-gallery');
-      gallery.classList.remove('active');
+      collapseGallery(this.closest('.service-gallery'));
     });
   });
   
